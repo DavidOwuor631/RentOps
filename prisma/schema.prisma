@@ -1,0 +1,60 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Landlord {
+  id         String     @id @default(uuid())
+  name       String
+  phone      String
+  email      String
+  properties Property[]
+}
+
+model Property {
+  id                String   @id @default(uuid())
+  landlordId        String
+  landlord          Landlord @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+  name              String
+  locationName      String
+  informalLandmarks String
+  tenants           Tenant[]
+}
+
+model Tenant {
+  id         String             @id @default(uuid())
+  propertyId String
+  property   Property           @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String             @unique
+  issues     MaintenanceIssue[]
+}
+
+model Artisan {
+  id            String             @id @default(uuid())
+  name          String
+  phone         String
+  skillCategory String             // PLUMBING, ELECTRICAL, AUTO/APPLIANCE, etc.
+  trustScore    Float
+  isActive      Boolean            @default(true)
+  locationBase  String
+  issues        MaintenanceIssue[]
+}
+
+model MaintenanceIssue {
+  id             String   @id @default(uuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  artisanId      String?
+  artisan        Artisan? @relation(fields: [artisanId], references: [id], onDelete: SetNull)
+  rawComplaint   String
+  aiCategory     String
+  aiUrgency      Int
+  englishSummary String
+  status         String   @default("PENDING") // PENDING, ASSIGNED, IN_PROGRESS, RESOLVED
+  createdAt      DateTime @default(now())
+}

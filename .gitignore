@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Compiled files
+dist/
+
+# Local SQLite Database
+dev.db
+dev.db-journal
+
+# Environment Secrets
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE settings
+.vscode/
+.idea/
